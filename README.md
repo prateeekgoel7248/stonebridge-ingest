@@ -1,5 +1,7 @@
 # Stonebridge member service
 
+**Live:** https://stonebridge-member-service.onrender.com ([admin](https://stonebridge-member-service.onrender.com/admin)). Render's free tier sleeps after 15 min idle, so the first request can take ~50 s.
+
 Ingests the Stonebridge member and claims exports idempotently, merges them into one golden record per
 member, and serves a lookup API plus a prioritised care-gap worklist per care manager. Synthetic data only.
 
