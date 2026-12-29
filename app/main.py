@@ -110,6 +110,20 @@ def create_app(engine: Engine | None = None, clock=lambda: datetime.now(timezone
             raise HTTPException(404, "member not found")
         return found[0]
 
+    @app.get("/", response_class=HTMLResponse)
+    def index():
+        return """<!doctype html><html><head><title>Stonebridge member service</title>
+<style>body{font-family:system-ui;margin:2rem;max-width:760px;line-height:1.5}code{background:#f2f2f2;padding:1px 4px}</style></head>
+<body><h1>Stonebridge member service</h1><p>Synthetic data only. Public pages show aggregates, never member data.</p>
+<ul><li><a href="/admin">Admin / ingest status</a> (<a href="/admin/status">JSON</a>)</li>
+<li><a href="/healthz">/healthz</a> and <a href="/readyz">/readyz</a></li>
+<li><a href="/docs">API docs</a></li></ul>
+<p>Member, worklist, outcome and export endpoints need the header <code>X-API-Key</code>; see the repository README.</p>
+<ul><li><code>POST /v1/members/lookup</code>, <code>GET /v1/members/{member_key}</code>, <code>GET /v1/members?care_manager=</code></li>
+<li><code>GET /v1/worklist?care_manager=</code>, <code>POST /v1/outcomes</code> (Idempotency-Key)</li>
+<li><code>GET /v1/exports/orchard-sms.csv</code>, <code>GET /v1/exports/orchard-sms/manifest</code></li></ul>
+</body></html>"""
+
     @app.get("/healthz")
     def healthz():
         return {"status": "ok"}

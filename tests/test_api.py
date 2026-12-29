@@ -117,6 +117,7 @@ def test_no_member_data_in_logs(ingested, caplog):
 
 def test_health_ready_admin(ingested):
     assert ingested.get("/healthz").json() == {"status": "ok"}
+    assert ingested.get("/").status_code == 200 and "/admin" in ingested.get("/").text
     assert ingested.get("/readyz").json() == {"status": "ready"}
     status = ingested.get("/admin/status").json()
     assert status["counts"]["golden_members"] == {"stonebridge": 112}
