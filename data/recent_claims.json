@@ -1,0 +1,60 @@
+{
+ "data": [
+  {
+   "mbr_id": "SYN-M-172231",
+   "code": "FLU",
+   "service_date": "2026-11-20",
+   "received_date": "2026-12-21",
+   "note": "informational"
+  },
+  {
+   "mbr_id": "SYN-M-770481",
+   "code": "FLU",
+   "service_date": "2026-10-27",
+   "received_date": "2026-12-19",
+   "note": "informational"
+  },
+  {
+   "mbr_id": "SYN-M-501595",
+   "code": "GSD",
+   "service_date": "2026-12-25",
+   "received_date": "2026-12-27",
+   "note": "closes_gap"
+  },
+  {
+   "mbr_id": "SYN-M-571455",
+   "code": "A1C-LAB",
+   "service_date": "2026-11-15",
+   "received_date": "2026-12-14",
+   "note": "informational"
+  },
+  {
+   "mbr_id": "SYN-M-328342",
+   "code": "GSD",
+   "service_date": "2026-12-26",
+   "received_date": "2026-12-27",
+   "note": "closes_gap"
+  },
+  {
+   "mbr_id": "SYN-M-358765",
+   "code": "FLU",
+   "service_date": "2026-11-26",
+   "received_date": "2026-12-17",
+   "note": "informational"
+  },
+  {
+   "mbr_id": "SYN-M-389250",
+   "code": "GSD",
+   "service_date": "2026-12-24",
+   "received_date": "2026-12-25",
+   "note": "closes_gap"
+  },
+  {
+   "mbr_id": "SYN-M-980042",
+   "code": "GSD",
+   "service_date": "2026-12-25",
+   "received_date": "2026-12-26",
+   "note": "closes_gap"
+  }
+ ]
+}
