@@ -1,8 +1,10 @@
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import create_engine, text
 
 from app.db import make_engine
 from app.main import create_app
@@ -15,7 +17,14 @@ OTHER_KEY = {"X-API-Key": "acme-test"}
 
 @pytest.fixture
 def db_url(tmp_path):
-    return f"sqlite:///{tmp_path / 'test.db'}"
+    pg = os.environ.get("PG_TEST_URL")
+    if not pg:
+        return f"sqlite:///{tmp_path / 'test.db'}"
+    engine = create_engine(pg)
+    with engine.begin() as conn:
+        conn.execute(text("DROP SCHEMA public CASCADE; CREATE SCHEMA public"))
+    engine.dispose()
+    return pg
 
 
 @pytest.fixture
