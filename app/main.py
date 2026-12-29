@@ -8,7 +8,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
-from fastapi.responses import HTMLResponse, JSONResponse
+from fastapi.responses import HTMLResponse, JSONResponse, Response
 from pydantic import BaseModel, Field, field_validator
 from sqlalchemy import text
 from sqlalchemy.engine import Engine
@@ -19,6 +19,7 @@ from app.ingest import chash, ingest_dir, now_iso, rebuild_members
 from app.normalize import to_utc_iso
 from app.logs import setup_logging
 from app.priority import blockers, rank
+from app.sms_export import build_export, to_csv
 
 log = logging.getLogger("api")
 
@@ -215,5 +216,23 @@ def create_app(engine: Engine | None = None, clock=lambda: datetime.now(timezone
                 rebuild_members(conn, cfg, {g["mbr_id"]})
         member = agent_view(resolve(t, g["member_key"], None))
         return JSONResponse({"replayed": replay, "member": member}, status_code=200 if replay else 201)
+
+    def sms_export(t: str):
+        rows, manifest = build_export(t, load(t, "1=1", {}))
+        manifest["generated_at"] = clock().strftime("%Y-%m-%dT%H:%M:%SZ")
+        return rows, manifest
+
+    @app.get("/v1/exports/orchard-sms.csv")
+    def orchard_sms_csv(t: str = Depends(tenant)):
+        rows, manifest = sms_export(t)
+        log.info("sms_export", extra={"fields": {"tenant": t, "rows_included": manifest["rows_included"],
+                                                 "rows_excluded": manifest["rows_excluded"]}})
+        filename = f"{t}_sms_{clock().strftime('%Y%m%d')}.csv"
+        return Response(to_csv(rows), media_type="text/csv; charset=utf-8", headers={
+            "Content-Disposition": f'attachment; filename="{filename}"', "Cache-Control": "no-store"})
+
+    @app.get("/v1/exports/orchard-sms/manifest")
+    def orchard_sms_manifest(t: str = Depends(tenant)):
+        return sms_export(t)[1]
 
     return app

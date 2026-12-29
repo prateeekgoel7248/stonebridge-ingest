@@ -110,6 +110,28 @@ no open gaps. The rest are scored:
 Ties break on risk, then `mbr_id`. Every item carries its `priority_reasons`, and the response counts
 exclusions by reason.
 
+## Orchard SMS export (stage 3)
+
+`GET /v1/exports/orchard-sms.csv` (API key) returns `stonebridge_sms_YYYYMMDD.csv` built from current golden
+records; `GET /v1/exports/orchard-sms/manifest` returns included/excluded counts by reason. Additive only:
+no existing endpoint, schema or rule changed.
+
+- **Who:** the same blockers as the worklist (opted out, deceased, no valid phone, last outcome wrong number,
+  no open gap), so a `do_not_contact` outcome drops a member from the next file.
+- **Columns:** `member_ref, phone, first_name, message_variant`, the minimum Orchard needs.
+  - `member_ref` is a vendor-scoped HMAC, not `mbr_id` or our `member_key`.
+  - `last_name` and `gap_details` are omitted because gap names reveal a diabetes diagnosis.
+  - `message_variant` is `gap_reminder_en|es` (no measure in it). Other languages fall back to `en`, counted
+    in the manifest.
+- First names are protected against spreadsheet formula injection. The response has `Cache-Control: no-store`,
+  and the logs record counts only.
+- **Deferred:**
+  - Ingesting delivery receipts (`opted_out_stop` → opt-out outcome).
+  - A scoped vendor key.
+  - SMS-specific consent and mobile-line checks.
+  - Translations beyond en/es.
+  - SFTP delivery.
+
 ## Logging and PHI
 
 Structured JSON logs record the route template (`/v1/members/{member_key}`), status, latency and a
