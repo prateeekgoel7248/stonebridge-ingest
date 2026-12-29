@@ -37,10 +37,10 @@ def test_minimum_fields_only():
                      "first_name": "Ana", "message_variant": "gap_reminder_es"}]
 
 
-def test_unsupported_language_falls_back_and_is_counted():
+def test_unsupported_language_excluded_for_care_manager_follow_up():
     rows, manifest = build_export("stonebridge", [m("SYN-M-000001", preferred_language="vi")])
-    assert rows[0]["message_variant"] == "gap_reminder_en"
-    assert manifest["language_fallback_to_en"] == 1
+    assert rows == []
+    assert manifest["excluded_by_reason"] == {"language_unsupported": 1}
 
 
 def test_vendor_ref_is_not_mbr_id_and_is_tenant_scoped():

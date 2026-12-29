@@ -121,16 +121,24 @@ no existing endpoint, schema or rule changed.
 - **Columns:** `member_ref, phone, first_name, message_variant`, the minimum Orchard needs.
   - `member_ref` is a vendor-scoped HMAC, not `mbr_id` or our `member_key`.
   - `last_name` and `gap_details` are omitted because gap names reveal a diabetes diagnosis.
-  - `message_variant` is `gap_reminder_en|es` (no measure in it). Other languages fall back to `en`, counted
-    in the manifest.
+  - `message_variant` is `gap_reminder_en|es`, a generic reminder with no measure name in it.
+- **Other languages:** members whose language isn't en/es are excluded (`language_unsupported`) and stay on
+  the care-manager call list, because a text they can't read is worse than none.
 - First names are protected against spreadsheet formula injection. The response has `Cache-Control: no-store`,
   and the logs record counts only.
+- **Handover:** the file goes straight to Orchard through Stonebridge's controlled channel, never by email
+  and never through a personal account. The download itself requires an API key.
+- **SMS consent (assumption, pending sign-off from Sofia in compliance):** a member who has not opted out
+  may receive a care-gap text. The manifest states this as `consent_basis`. If recorded SMS consent is
+  required, an `sms_consent` field is added to the source and members without it become one more blocker;
+  the code change is small.
 - **Deferred:**
-  - Ingesting delivery receipts (`opted_out_stop` → opt-out outcome).
-  - A scoped vendor key.
-  - SMS-specific consent and mobile-line checks.
+  - Ingesting delivery receipts (`opted_out_stop` → opt-out outcome); until then Orchard suppresses STOP
+    repliers on its side.
+  - A scoped export-only key.
+  - Checks that the number is a mobile line.
   - Translations beyond en/es.
-  - SFTP delivery.
+  - Automated delivery to the channel.
 
 ## Logging and PHI
 

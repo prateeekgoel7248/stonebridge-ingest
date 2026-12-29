@@ -3,7 +3,7 @@
 Columns are only what Orchard needs to send the right text and match delivery receipts:
 - member_ref: vendor-scoped HMAC; not mbr_id, and not our API's member_key, so a leaked file
   can't be joined to our records or URLs.
-- phone (E.164), first_name (greeting), message_variant (language-specific generic reminder).
+- phone (E.164), first_name (greeting), message_variant (generic en/es reminder; other languages are excluded).
 last_name and gap_details are deliberately omitted: gap names reveal a diabetes diagnosis.
 """
 import csv
@@ -17,6 +17,8 @@ from app.priority import blockers
 COLUMNS = ("member_ref", "phone", "first_name", "message_variant")
 VENDOR = "orchard"
 SUPPORTED_LANGUAGES = {"en", "es"}
+CONSENT_ASSUMPTION = ("Pending compliance sign-off: not opted out is treated as permission to text. "
+                      "If recorded SMS consent is required, members without it will be excluded.")
 FORMULA_PREFIXES = ("=", "+", "-", "@", "\t", "\r")
 
 
@@ -31,23 +33,23 @@ def safe_cell(value: str) -> str:
 
 def build_export(tenant_id: str, members: list[dict]) -> tuple[list[dict], dict]:
     rows, excluded = [], {}
-    fallback = 0
     for g in members:
         reasons = blockers(g)  # same contact rules as the worklist
         if not g.get("first_name"):
             reasons.append("no_first_name")
+        lang = g.get("preferred_language") or "en"
+        if lang not in SUPPORTED_LANGUAGES:
+            # A text they can't read is worse than none; these stay on the care-manager call list.
+            reasons.append("language_unsupported")
         if reasons:
             for r in reasons:
                 excluded[r] = excluded.get(r, 0) + 1
             continue
-        lang = g.get("preferred_language") or "en"
-        if lang not in SUPPORTED_LANGUAGES:
-            fallback += 1
         rows.append({
             "member_ref": vendor_ref(tenant_id, g["mbr_id"]),
             "phone": g["phone"],
             "first_name": safe_cell(g["first_name"]),
-            "message_variant": f"gap_reminder_{lang if lang in SUPPORTED_LANGUAGES else 'en'}",
+            "message_variant": f"gap_reminder_{lang}",
         })
     rows.sort(key=lambda r: r["member_ref"])
     variants: dict[str, int] = {}
@@ -59,7 +61,8 @@ def build_export(tenant_id: str, members: list[dict]) -> tuple[list[dict], dict]
         "rows_excluded": len(members) - len(rows),
         "excluded_by_reason": dict(sorted(excluded.items())),
         "rows_by_variant": dict(sorted(variants.items())),
-        "language_fallback_to_en": fallback,
+        "consent_basis": CONSENT_ASSUMPTION,
+        "handover": "Controlled channel to Orchard only; never email or personal accounts.",
     }
     return rows, manifest
 
