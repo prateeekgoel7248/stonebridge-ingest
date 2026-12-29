@@ -12,7 +12,8 @@ without a cache; one boring dependency.
 
 ```bash
 python3 -m venv .venv && .venv/bin/pip install -r requirements.txt -r requirements-dev.txt
-.venv/bin/python -m pytest -q                       # merge, idempotency, priority, API tests
+.venv/bin/python -m pytest -q                       # merge, idempotency, priority, API tests (SQLite)
+PG_TEST_URL=postgresql+psycopg://user@host/db .venv/bin/python -m pytest -q   # same suite on Postgres
 .venv/bin/python -m app.ingest data                 # ingest; run it twice, the 2nd applies 0 rows
 DATA_DIR=data .venv/bin/uvicorn app.main:create_app --factory --port 8000
 ```
